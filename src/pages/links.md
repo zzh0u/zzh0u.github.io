@@ -101,6 +101,8 @@ title: "Links"
 
 ### 阅读与体验
 
+[戒烟](https://www.kawabangga.com/posts/7464)
+
 [云风：一个编程的自由人](https://www.ituring.com.cn/article/58692/)
 
 [牛郎织女和父权](https://blog.cytrogen.icu/posts/ef30.html)
