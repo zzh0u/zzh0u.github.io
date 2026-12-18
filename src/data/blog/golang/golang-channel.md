@@ -6,7 +6,7 @@ author: 'zzh0u'
 tags: ['技术', 'Golang']
 ---
 
-`channel` 日常用起来是管道，本身其实是一个指向 `hchan` 的指针，赋值和传参拷的是这份指针。有缓冲时靠一块环形缓冲区排队；缓冲满或空时，发送方、接收方挂进等待队列，靠对方唤醒。`goroutine` 之间用它交接数据，送出或取到的同时完成同步。
+`channel` 日常用起来是管道，变量本身是一个指向 `hchan` 的指针，赋值和传参拷的是这份指针。有缓冲时靠一块环形缓冲区排队；缓冲满或空时，发送方、接收方挂进等待队列，由对端唤醒。`goroutine` 之间用它交接数据，送出或取到的同时完成同步。
 
 ## hchan 结构体
 
@@ -112,7 +112,7 @@ func chansend(c *hchan, ep unsafe.Pointer, block bool, callerpc uintptr) bool
 1. 已关闭 → 解锁并 panic（`send on closed channel`）
 2. `recvq` 非空 → 与队头接收方直接交接
 3. 缓冲未满（`qcount < dataqsiz`）→ 写入 `buf[sendx]`，推进下标与 `qcount`
-4. 否则 → 把当前 G 装进 `sudog`，挂上 `sendq`，`gopark` 挂起
+4. 否则 → 用 `sudog` 包装当前 G，挂入 `sendq`，再 `gopark` 挂起
 
 ```
 chansend
@@ -200,7 +200,7 @@ chanrecv
         ^
       sendx（已满）
 
-  1. 把 A 拷给接收方
+  1. 把 A 拷贝给接收方
   2. 把 C 写入刚读空的那一格
   3. goready 发送方
 ```
@@ -278,11 +278,11 @@ if c.qcount > 0 {
 
 ## close
 
-`close(c)` 进入 `closechan`。`c == nil` 或已经关闭过，都会 panic。正常路径把 `closed` 置 1，清空两条等待队列，再唤醒那些 G：
+`close(c)` 进入 `closechan`。`c == nil` 或已经关闭过，都会 panic。正常路径把 `closed` 置 1，清空两条等待队列，再唤醒其中的 G：
 
 1. `recvq` 上的接收方：`success = false`，被唤醒后得到零值与 `ok == false`
 2. `sendq` 上的发送方：`success = false`，被唤醒后 panic
-3. 先解锁，再逐个 `goready`（持锁时不 ready 别的 G）
+3. 先解锁，再逐个 `goready`（持锁时不 ready 其他 G）
 
 ```go
 // Go 1.25 src/runtime/chan.go:414-485 节选
@@ -362,7 +362,7 @@ func main() {
 
 channel 把锁、队列和值传递收进一个类型。调用方写 `c <- x` / `<-c`，不必自己维护 `mutex` 加条件变量。环形缓冲固定容量，创建时一次分好，收发只推进两个下标，没有动态扩容。容量为 0 时退化为纯会合（rendezvous）[^rendezvous]：必须双方都到场才能完成一次传递，同步语义最强。
 
-等待方用 `sudog` 挂起，对端到来或 `close` 时再 `goready`，避免空转占着线程。
+等待方用 `sudog` 挂起，对端到来或 `close` 时再 `goready`，避免线程空转。
 
 ## 简易实现
 
@@ -438,7 +438,7 @@ func (c *Chan[T]) Recv() (T, bool) {
 		return zero, false
 	}
 	v := c.buf[c.recvx]
-	c.buf[c.recvx] = zero // 清槽，避免残留引用拖住 GC
+	c.buf[c.recvx] = zero // 清槽，避免残留引用阻碍 GC
 	c.recvx++
 	if c.recvx == len(c.buf) {
 		c.recvx = 0

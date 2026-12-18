@@ -1,7 +1,7 @@
 ---
 title: '浏览器端数据存储机制'
 pubDatetime: 2025-02-20
-description: 'Cookie、Local Storage 和 Session Storage 是在浏览器存储数据的三种机制，了解一些其中的异同'
+description: 'Cookie、Local Storage 和 Session Storage 是在浏览器存储数据的三种机制，了解它们之间的异同'
 author: 'zzh0u'
 tags: ["技术","web"]
 ---

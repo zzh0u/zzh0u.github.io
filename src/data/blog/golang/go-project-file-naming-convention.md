@@ -1,7 +1,7 @@
 ---
-title: 'Go 项目文件命名规范是什么?'
+title: 'Go 项目文件命名规范是什么？'
 pubDatetime: 2025-02-09
-description: '写 Go 代码时，总会在各种命名方式中纠结，混乱不堪，于是拜读一些互联网博客后，博采众长，写一份自认为不算太差的命名习惯。'
+description: '写 Go 代码时，命名方式容易相互冲突。参考若干公开约定后，整理一份自用的命名习惯。'
 author: 'zzh0u'
 tags: ["技术","Golang","命名"]
 ---
@@ -17,15 +17,15 @@ tags: ["技术","Golang","命名"]
 - 全小写单词。例如 `cmd`、`internal`。
 - 必要时可以使用中划线分隔。例如 `kube-scheduler`、`kube-controller-manager`。
 
-项目本身也是一个目录，所以项目名也遵循这两条规范。关于项目本身的的命名，其实也可以是一个代号（如神话人物的名字、游戏角色等），例如 `kratos`、`kubernetes`。
+项目本身也是一个目录，所以项目名也遵循这两条规范。关于项目本身的命名，也可以使用代号（如神话人物、游戏角色等），例如 `kratos`、`kubernetes`。
 
 ### 包名
 
 对于包名，Go 官方博客给出了参考建议，也是最为权威的规范。在 [Package names](https://go.dev/blog/package-names) 这篇 Go 官方博文中，给出了几条好的包命名原则：
 
-- 一、好的包名应该简短而清晰的，具有描述性。例如 `bufio`（带缓冲的 `I/O`）比 `buf` 或 `buffer` 更好，因为它既简短又具有描述性。
+- 一、好的包名应简短清晰，且具有描述性。例如 `bufio`（带缓冲的 `I/O`）比 `buf` 或 `buffer` 更好，因为它既简短又具有描述性。
 - 二、小写单一单词，简短名词，避免冗余。避免蛇形命名（`under_scores`）或驼峰命名（`mixedCaps`）。例如 `time`、`list`、`http`。
-- 三、明智而谨慎的使用缩写，如果缩写包名称会使其产生歧义或不清楚，请不要这样做。例如 `strconv`(string conversion)、`syscall`(system call)、`fmt`(formatted I/O)。
+- 三、明智而谨慎地使用缩写；若缩写会使包名产生歧义或不清楚，就不要缩写。例如 `strconv`(string conversion)、`syscall`(system call)、`fmt`(formatted I/O)。
 - 四、不要从用户那里窃取好名字，避免给包起一个在客户端代码中常用的名字。例如，带缓冲的 `I/O` 包名叫 `bufio`，而不是 `buf`，因为 `buf` 是表示缓冲区的一个好的变量名，常会出现在客户端程序代码中。
 - 五、包名以及包所在的目录名，不要使用复数。例如可以是 `net/url`，而不应是 `net/urls`。
 - 六、不要用 `common`、`util`、`shared` 或者 `lib` 这类过于宽泛且无意义的包名。记住，一个包应该只有一个目的，只有一个责任。
@@ -39,7 +39,7 @@ Go Team 成员 David Crawshaw 在 [2014 Google I/O talk](https://go.dev/talks/20
 
 - 一、保持包名简短而有意义。
 - 二、不要使用下划线，它们会使包名变长。例如 `suffixarray` 而不是 `suffix_array`。
-- 三、包的名称是它的类型名和函数名的一部分。例如 `bytes` 包下存在 `Buffer` 结构体，本身而言 `Buffer` 存在二义性，但客户端用户看到的是 `buf := new(bytes.Buffer)`，即包名 + 类型名，解决了二义性的问题。
+- 三、包的名称是它的类型名和函数名的一部分。例如 `bytes` 包下存在 `Buffer` 结构体，单独看 `Buffer` 存在二义性，但客户端代码里写的是 `buf := new(bytes.Buffer)`，即包名 + 类型名，歧义随之消除。
 
 同目录名规范一样，包名也存在例外的情况：
 
@@ -54,7 +54,7 @@ stringset
 tabwriter
 ```
 
-反向示例：
+反例：
 
 ```markdown
 MyUtil

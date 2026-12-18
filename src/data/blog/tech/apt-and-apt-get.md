@@ -1,14 +1,14 @@
 ---
 title: 'apt & apt Get 的细微区别'
 pubDatetime: 2024-08-27
-description: '之前用 Ubuntu 做实验的时候，总要提前安装很多包，然后就会用到包管理工具。继而就会了解到有 apt 和 apt-get 两个命令，出与知其所以然（水一篇博客）的想法，我去搜了一下他们的区别。'
+description: '在 Ubuntu 上装包时会遇到 apt 与 apt-get。出于知其所以然，查阅了二者的区别。'
 author: 'zzh0u'
 tags: ["技术","terminal","Linux"]
 ---
 
 apt 和 apt-get 都是帮助我们安装，更新，删除软件包的工具。
 
-不一样的是，apt-get 比 apt 诞生更早，因此它更加底层一些，这也就意味着，对于初学者来说它使用起来可能不如 apt 简单。比如说如果我们要安装软件包 A，而安装软件包 A 需要先有软件包 B，我们使用 apt 命令安装 A 的时候，会自动帮我们把**依赖**的 B 也装上，而使用 apt-get 就不会了，但是也有解决方案，就是输入 apt-get install -f  这个命令。
+不同的是，apt-get 比 apt 诞生更早，因此更偏底层一些；对初学者而言，使用上可能不如 apt 直观。例如要安装软件包 A，而 A 依赖 B：用 apt 安装 A 时通常会一并处理依赖；用 apt-get 时若依赖未满足，可用 `apt-get install -f` 补齐。
 
 除了依赖方面的差别，还有用户体验方面的差别，apt 比 apt-get 多了进度条，可升级软件包数量之类的提示。
 

@@ -13,13 +13,13 @@ tags: ["技术","Golang","Gorm","PostgreSQL"]
 ## 前置条件
 
 - 一、系统需有一个 `go` 环境，并且安装好 `gorm` 库。
-- 二、需要安装好 `postgreSQL` 数据库，**推荐**将数据库部署在 `Docker`，便于管理。
+- 二、需要安装好 `PostgreSQL` 数据库，**推荐**将数据库部署在 `Docker`，便于管理。
 - 三、有一个数据库管理工具，例如 `Navicat`、`Datagrip` 等。
 - 四、本篇博客使用环境为 Macbook Pro M1，若在 Windows 环境下，建议使用 [WSL](https://zh.wikipedia.org/wiki/%E9%80%82%E7%94%A8%E4%BA%8ELinux%E7%9A%84Windows%E5%AD%90%E7%B3%BB%E7%BB%9F)。
 
-## 起一个数据库
+## 启动一个数据库
 
-要进行接下来的操作，先要保证数据库能跑起来，接下来在 Docker 环境下介绍。
+要进行接下来的操作，先要保证数据库能正常运行。下面在 Docker 环境下介绍。
 
 ### 安装
 
@@ -64,7 +64,7 @@ docker compose up -d    # -d 参数表示后台运行
 
 ### 查看
 
-这边提供两个命令查看 `postgreSQL` 的状态：
+这里提供两条命令查看 `PostgreSQL` 的状态：
 
 ```bash
 # 查看所有正在运行的容器

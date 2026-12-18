@@ -74,7 +74,7 @@ type groupsReference struct {
 type table struct {
 	used       uint16          // 已填槽数，即这张表里的元素个数
 	capacity   uint16          // 槽位总数，恒为 2 的幂
-	growthLeft uint16          // 距下次 rehash 还能再填的槽数；倒计时，墓碑也占额度
+	growthLeft uint16          // 距下次 rehash 还能再填的槽数；墓碑也计入额度
 	localDepth uint8           // 这张表之上 directory 已用的哈希位数；表还没拆时可以小于 globalDepth
 	index      int             // 在 directory 里第一次出现的下标；已卸下时为 -1
 	groups     groupsReference // 这张表的 group 数组，长度固定；需要更多空间时整表替换
@@ -96,9 +96,9 @@ type Map struct {
 
 ## 哈希冲突怎么解决
 
-上一节第一张图里，`dirPtr` 下面那一排 `*table` 用哈希的高位[^upper]，当作下标。前缀相同的键进同一张 table；挨在一起的两个 `*table A`，是同一张表占着连续的目录槽。
+上一节第一张图里，`dirPtr` 下面那一排 `*table` 用哈希的高位[^upper]，当作下标。前缀相同的键进同一张 table；挨在一起的两个 `*table A`，是同一张表占据连续的目录槽。
 
-进了这张表，哈希还要按最低的 7 位切一刀。右移丢掉这 7 位，剩下的一段源码叫做 H1，用来在第一张图的 `groups` 里选起始 group，并沿着探测序列走到后面的 group。留下的 7 位源码叫做 H2，写进控制字图里占用槽的那一格，查找时和这一排 8 个字节一起比。
+进了这张表，哈希还要按最低的 7 位拆开。右移丢掉这 7 位，剩下的一段源码叫做 H1，用来在第一张图的 `groups` 里选起始 group，并沿着探测序列走到后面的 group。留下的 7 位源码叫做 H2，写进控制字图里占用槽的那一格，查找时和这一排 8 个字节一起比。
 
 两个键的 H1 低位相同，就从同一个 group 起探。这一组控制字里没有 `0x80` 空槽时，探测跳到下一个 group。控制字节的 H2 相同，只说明控制字图里对应那一列的 key 要再比一次；key 不同，就继续看组里下一个 H2 相同的槽。`matchH2` 一次把这些槽标出来。
 
@@ -133,7 +133,7 @@ func (s probeSeq) next() probeSeq {
 }
 ```
 
-某一组里 `matchH2` 没有对上 key，又看到空槽，查找就在这里结束。插入也写在这条探测序列上、第一个空槽之前，再往后的 group 里不会有这个键。墓碑不算空槽，探测会继续往下走。删除如果把槽改回 `empty`，夹在后面的键就找不到了，所以要留 `deleted`。
+某一组里 `matchH2` 没有对上 key，又看到空槽，查找就在这里结束。插入也写在这条探测序列上、第一个空槽之前，再往后的 group 里不会有这个键。墓碑不算空槽，探测会继续往下走。删除如果把槽改回 `empty`，位于其后的键就找不到了，所以要留 `deleted`。
 
 查找大致走：
 
@@ -156,7 +156,7 @@ func (s probeSeq) next() probeSeq {
 1. `2 * capacity <= maxTableCapacity` 时，调用 `grow`，换成一张容量翻倍的新表，directory 里的位置不变。`capacity` 计的是槽位数；`maxTableCapacity` 是常量，固定 1024 个槽。
 2. `2 * capacity > maxTableCapacity` 则调用 `split`，拆成左右两张容量仍为 1024 个槽的表。哈希在 `localDepth` 那一位上为 0 的进左表，为 1 的进右表。`globalDepth` 增加后，directory 用更多哈希前缀位选表，长度是 `1 << globalDepth`。
 
-一次 `rehash` 在返回前把这一张表里还活着的键值对全部拷进新表，directory 里其余的表这一轮保持原样，所以整张 map 是一张表一张表地变大。迭代器仍握着开始时的旧表，避免同一个键返回两次；值有没有被改或删，要到新表再查。遍历顺序不稳定，遍历过程中也不要做与迭代器语义冲突的写入。
+一次 `rehash` 在返回前把这一张表里仍然存活的键值对全部拷进新表，directory 里其余的表这一轮保持原样，所以整张 map 是一张表一张表地变大。迭代器仍持有开始时的旧表，避免同一个键返回两次；值有没有被改或删，要到新表再查。遍历顺序不稳定，遍历过程中也不要做与迭代器语义冲突的写入。
 
 ```go
 // Go 1.25 $GOROOT/src/internal/runtime/maps/table.go
@@ -250,7 +250,7 @@ func (t *table) pruneTombstones(typ *abi.SwissMapType, m *Map) {
 	}
 
 	// 先看能清掉的墓碑够不够补回容量。
-	// 这一步是 O(n)，只有清掉的数量对得起这个开销才真正清除。
+	// 这一步是 O(n)，只有清掉的数量足以抵消开销时才真正清除。
 	cnt := 0
 	for i := uint64(0); i <= t.groups.lengthMask; i++ {
 		if needed[i/32]>>(i%32)&1 != 0 {
@@ -292,7 +292,7 @@ func (t *table) rehash(typ *abi.SwissMapType, m *Map) {
 }
 ```
 
-> Go 1.25 的源码中还留着旧版本 `runtime/map_noswiss.go`，这段旧实现不参与编译，默认构建走 Swiss Table，。之前版本 map 扩容是这样的：
+> Go 1.25 的源码中还留着旧版本 `runtime/map_noswiss.go`，这段旧实现不参与编译，默认构建走 Swiss Table。之前版本 map 扩容是这样的：
 >
 > 1. `overLoadFactor`：平均每个桶大约超过 6.5 个元素。`hashGrow` 把桶数翻倍。
 > 2. `tooManyOverflowBuckets`：溢出桶大约不少于正常桶。`hashGrow` 走 `sameSizeGrow`，桶数不变，键值对放进新的桶数组，删除留下的空位一起丢掉。

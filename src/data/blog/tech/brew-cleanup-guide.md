@@ -6,7 +6,7 @@ author: 'zzh0u'
 tags: ["技术", "brew"]
 ---
 
-Mac 用久了，Homebrew 总会积攒一些「历史债务」——`brew install` 拉了一串依赖进来，工具卸了，依赖还在电脑里。磁盘空间就这样在这些看不见的地方悄悄流失。这篇博客整理了残留依赖的清理方式，按需选择。
+长期使用后，Homebrew 常会留下未清理的依赖与缓存：`brew install` 拉入的依赖，在工具卸载后仍可能留在本机。下文整理残留依赖的清理方式，按需选择。
 
 ### 1. 基础清理（安全，推荐先执行）
 
@@ -42,7 +42,7 @@ brew deps --tree --installed $(brew leaves)
 
 ### 4. 用 wthis 确认包的身份
 
-`brew leaves` 列出来的包不一定都知道是干什么的。有时候翻到一行不认识的包名，想不起来当初为啥装的，也不知道现在还有没有别的东西依赖它，就可以用 [wthis](https://codeberg.org/eltrac/wthis)。这是我关注的一个博客网站，能从他的博客看出是个对自己和身边的事物有追求的人，值得一试。下面给出急出用法，更多用法可以读文档或自行探索发现^_^
+`brew leaves` 列出的包未必都能立刻对上用途。遇到不认识的包名，可用 [wthis](https://codeberg.org/eltrac/wthis) 查看说明。下面给出基础用法，更多用法见文档。
 
 ```bash
 brew install BigCoke233/tap/wthis

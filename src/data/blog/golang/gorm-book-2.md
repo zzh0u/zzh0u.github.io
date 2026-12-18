@@ -6,9 +6,9 @@ author: 'zzh0u'
 tags: ["技术","Golang","Gorm","PostgreSQL"]
 ---
 
-这篇笔记紧跟第一篇的内容，继续学习 Gorm 的相关操作。此外，[GORM 官方中文文档](https://gorm.io/zh_CN/docs/)也写得非常详细，这篇笔记大多参考官方文档，并在其基础上适当精炼。上一篇笔记我们进行到连接数据库，这一篇我们跳过无聊的 CURD 操作。
+这篇笔记紧跟第一篇的内容，继续学习 Gorm 的相关操作。此外，[GORM 官方中文文档](https://gorm.io/zh_CN/docs/)也写得非常详细，这篇笔记大多参考官方文档，并在其基础上适当精炼。上一篇笔记进行到连接数据库，这一篇跳过基础的 CRUD 操作。
 
-不过值得注意的是，在使用 Where 进行查询时，Gorm 仅会查询非零值，这意味着数据库中的 0、false、' ' 等值不会被查询到。如果有字段为上述值，也不会用于构建查询条件。譬如：
+不过值得注意的是，在使用 Where 进行查询时，Gorm 仅会查询非零值，这意味着数据库中的 0、false、' ' 等值不会被查询到。如果有字段为上述值，也不会用于构建查询条件。例如：
 
 ```go
 db.Where(&User{Name: "zzh0u", Age: 0}).Find(&users)
@@ -16,7 +16,7 @@ db.Where(&User{Name: "zzh0u", Age: 0}).Find(&users)
 // 而非 SELECT * FROM users WHERE name = "zzh0u" AND age = 0;
 ```
 
-如果要在查询条件中包含零值，可以使用 `map` 来查询，这样将包含所有键值作为查询条件。譬如：
+如果要在查询条件中包含零值，可以使用 `map` 来查询，这样将包含所有键值作为查询条件。例如：
 
 ```go
 db.Where(map[string]interface{}{"name": "zzh0u", "age": 0}).Find(&users)
@@ -64,7 +64,7 @@ err := db.Transaction(func(tx *gorm.DB) error {
     return err
   }
   
-  // 返回nil提交事务
+  // 返回 nil 提交事务
   return nil
 })
 ```
@@ -80,12 +80,12 @@ err := db.Transaction(func(tx *gorm.DB) error {
 db.Where("id IN (?)", db.Table("articles").Select("user_id").Group("user_id").Having("count(*) > ?", 5)).Find(&users)
 ```
 
-### 原生SQL
+### 原生 SQL
 
-有时需要执行原生SQL查询：
+有时需要执行原生 SQL 查询：
 
 ```go
-// 执行原生SQL
+// 执行原生 SQL
 db.Raw("SELECT id, name FROM users WHERE age > ?", 20).Scan(&result)
 
 // 执行SQL并获取第一条结果

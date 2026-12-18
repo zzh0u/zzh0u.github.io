@@ -6,7 +6,7 @@ author: 'zzh0u'
 tags: ["技术","terminal","Macbook"]
 ---
 
-最近在看本机 ip 的时候，发现 `ifconfig` 输入的 `interface` 有点太多了X(
+最近查看本机 IP 时，发现 `ifconfig` 列出的 `interface` 数量偏多。
 
 ```bash
 lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> 
@@ -38,7 +38,7 @@ utun8: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
 utun9: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
 ```
 
-由于篇幅原因，全放出来就刷屏了，这里隐去一部分信息，只保留了每个接口的第一行。更多可以去看 Apple 官网的 [这个帖子](https://discussions.apple.com/thread/251042456?sortBy=rank)，或者在自己的 MacBook上敲一敲，还能看看 Reddit 论坛的 [这个帖子](https://www.reddit.com/r/MacOS/comments/yen2l5/too_many_interfaces/)。
+完整输出过长，此处从略，只保留每个接口的第一行。更多说明见 Apple 官网的 [讨论帖](https://discussions.apple.com/thread/251042456?sortBy=rank)，也可在自己的 MacBook 上执行查看，或参考 Reddit 上的 [相关讨论](https://www.reddit.com/r/MacOS/comments/yen2l5/too_many_interfaces/)。
 
 以下是各个接口的主要作用：
 
